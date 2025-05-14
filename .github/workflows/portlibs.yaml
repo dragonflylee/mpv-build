@@ -1,0 +1,43 @@
+name: pacbrew
+
+on:
+  push:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-portlibs:
+    runs-on: ubuntu-latest
+    container:
+      image: ghcr.io/dragonflylee/pacbrew:20261222
+    steps:
+    - name: Disable autocrlf
+      run: git config --global core.autocrlf false
+    - uses: actions/checkout@v7
+    - name: Install dependency
+      run: |
+        apt-get update
+        apt-get install -y --no-install-recommends xz-utils fakeroot file \
+          autoconf automake libtool nasm makepkg meson
+    - name: Create builder user
+      run: |
+        useradd -d ${GITHUB_WORKSPACE} -s /bin/bash builder
+        echo 'builder ALL=(ALL) NOPASSWD:ALL' > /etc/sudoers.d/builder
+        chown -R builder:builder ${GITHUB_WORKSPACE}
+    - name: Build portlibs
+      run: |
+        for pkg in mbedtls libcurl SDL2 dav1d ffmpeg libmpv; do
+          echo building $pkg
+          su - builder -c "cd $pkg && makepkg -sciCf --noconfirm"
+        done
+    - name: Upload portlibs
+      uses: softprops/action-gh-release@v3
+      with:
+        name: pacbrew
+        tag_name: pacbrew
+        prerelease: true
+        files: "*/*.pkg.tar.gz"
+        body: |
+          ![download](https://img.shields.io/github/downloads/${{ github.repository }}/pacbrew/total?label=Downloads)
