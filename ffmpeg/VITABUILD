@@ -1,0 +1,63 @@
+pkgname=ffmpeg
+pkgver=6.1.7
+pkgrel=1
+url="https://ffmpeg.org/"
+source=("https://ffmpeg.org/releases/ffmpeg-${pkgver}.tar.xz" "ffmpeg.patch")
+sha256sums=('bda602e66efa78163a8c6d3280b984f75e680d6fe4d521761fa8d72c816e2e08' 'SKIP')
+depends=('mbedtls' 'zlib' 'bzip2')
+
+prepare() {
+  cd ffmpeg-${pkgver}
+  patch --strip=1 --input=${srcdir}/ffmpeg.patch
+}
+
+build() {
+  cd ffmpeg-${pkgver}
+  ./configure --prefix=$prefix \
+        --enable-vita \
+        --target-os=vita \
+        --enable-cross-compile \
+        --disable-runtime-cpudetect \
+        --disable-armv5te \
+        --cross-prefix=$VITASDK/bin/arm-vita-eabi- \
+        --extra-cflags="-Wno-error=incompatible-pointer-types" \
+        --extra-ldflags="-L$VITASDK/lib -pthread" \
+        --disable-shared \
+        --enable-static \
+        --disable-programs \
+        --disable-doc \
+        --disable-autodetect \
+        --enable-swscale \
+        --enable-swresample \
+        --disable-encoders \
+        --disable-muxers \
+        --disable-demuxers \
+        --enable-demuxer='hls,flac,flv,aac,ac3,h264,hevc,mp3,wav,mov,mjpeg,matroska,ass,srt,dvbsub' \
+        --disable-parsers \
+        --enable-parser='aac,aac_latm,ac3,bmp,flac,h264,hdr,hevc,mjpeg,mpeg4video,mpeg4audio,mpegvideo,dvbsub' \
+        --disable-decoders \
+        --enable-decoder='h264,aac,ac3,bmp,flv,flac,mjpeg,srt,aac_vita,mp3_vita,h264_vita,ass,ssa,srt,dvbsub,dvdsub,pgssub' \
+        --disable-filters \
+        --enable-filter='hflip,vflip,transpose' \
+        --enable-network \
+        --disable-iconv \
+        --disable-lzma \
+        --disable-sdl2 \
+        --disable-xlib \
+        --disable-avdevice \
+        --enable-zlib --enable-bzlib \
+        --enable-mbedtls --enable-version3 \
+        --enable-pthreads
+
+  sed 's/#define HAVE_GETADDRINFO 1/#define HAVE_GETADDRINFO 0/g' -i config.h
+
+  make -j$(nproc)
+}
+
+package () {
+  cd ffmpeg-${pkgver}
+  make DESTDIR=$pkgdir install
+
+  # remove examples
+  rm -r "${pkgdir}"$prefix/share
+}
