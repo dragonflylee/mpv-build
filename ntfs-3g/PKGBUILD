@@ -1,0 +1,60 @@
+# Maintainer: Rhys Koedijk <rhys@koedijk.co.nz>
+# Maintainer: DarkMatterCore <pabloacurielz@gmail.com>
+
+pkgname=switch-ntfs-3g
+pkgver=2026.12.17
+pkgrel=1
+pkgdesc='An open source, freely available read/write NTFS driver'
+arch=('any')
+url='https://www.tuxera.com/community/open-source-ntfs-3g/'
+license=('GPL')
+options=(!strip libtool staticlibs)
+groups=('switch-portlibs')
+makedepends=('devkitA64' 'dkp-toolchain-vars')
+
+source=(
+  ntfs-3g-${pkgver}.tar.gz::https://github.com/tuxera/ntfs-3g/archive/${pkgver}.tar.gz
+  ntfs-3g-${pkgver}.patch
+)
+sha256sums=('ef5265214fb71bcd3afebc03f6b2da613431d15c6500c3135a2dcf45591e026a' 'SKIP')
+
+prepare() {
+  cd ntfs-3g-${pkgver}
+  patch -Np1 -i "${srcdir}/ntfs-3g-${pkgver}.patch"
+  ./autogen.sh
+}
+
+build() {
+  cd ntfs-3g-${pkgver}
+
+  source /opt/devkitpro/switchvars.sh
+
+  CPPFLAGS=-I/opt/devkitpro/libnx/include \
+    ./configure --prefix="${PORTLIBS_PREFIX}" \
+    --host=aarch64-none-elf \
+    --disable-shared \
+    --enable-static \
+    --enable-really-static \
+    --enable-library \
+    --disable-ntfsprogs \
+    --disable-ntfs-3g \
+    --disable-device-default-io-ops \
+    --disable-plugins \
+    --without-uuid \
+    --without-hd
+
+  make
+}
+
+package() {
+  cd ntfs-3g-${pkgver}
+
+  source /opt/devkitpro/switchvars.sh
+
+  make install DESTDIR="${pkgdir}"
+
+  install -Dm644 COPYING "${pkgdir}${PORTLIBS_PREFIX}/licenses/${pkgname}/COPYING"
+  install -Dm644 config.h "${pkgdir}${PORTLIBS_PREFIX}/include/ntfs-3g/config.h"
+
+  rm -fr "${pkgdir}${PORTLIBS_PREFIX}/share"
+}

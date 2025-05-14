@@ -1,0 +1,99 @@
+--- a/include/ntfs-3g/ntfstime.h
++++ b/include/ntfs-3g/ntfstime.h
+@@ -39,7 +39,7 @@
+ /*
+  * assume "struct timespec" is not defined if st_mtime is not defined
+  */
+-#if !defined(st_mtime) & !defined(__timespec_defined)
++#if !defined(st_mtime)
+ struct timespec {
+ 	time_t tv_sec;
+ 	long tv_nsec;
+--- a/libntfs-3g/ea.c
++++ b/libntfs-3g/ea.c
+@@ -466,6 +466,8 @@
+ 	return (res ? -1 : 0);
+ }
+ 
++#ifndef DISABLE_PLUGINS
++
+ /*
+  *		Check for the presence of an EA "$LXDEV" (used by WSL)
+  *	and return its value as a device address
+@@ -538,6 +540,8 @@
+ 	return (res);
+ }
+ 
++#endif /* DISABLE_PLUGINS */
++
+ int ntfs_ea_set_wsl_not_symlink(ntfs_inode *ni, mode_t type, dev_t dev)
+ {
+ 	le32 mode;
+--- a/libntfs-3g/ioctl.c
++++ b/libntfs-3g/ioctl.c
+@@ -48,7 +48,9 @@
+ #ifdef HAVE_LIMITS_H
+ #include <limits.h>
+ #endif
++#ifdef HAVE_SYSLOG_H
+ #include <syslog.h>
++#endif
+ #ifdef HAVE_SYS_TYPES_H
+ #include <sys/types.h>
+ #endif
+--- a/include/ntfs-3g/types.h
++++ b/include/ntfs-3g/types.h
+@@ -33,6 +33,9 @@
+ #ifdef HAVE_SYS_TYPES_H
+ #include <sys/types.h>
+ #endif
++#ifdef HAVE_LIMITS_H
++#include <limits.h>
++#endif
+ 
+ typedef uint8_t  u8;			/* Unsigned types of an exact size */
+ typedef uint16_t u16;
+--- a/configure.ac
++++ b/configure.ac
+@@ -141,6 +141,7 @@
+ 	[library],
+ 	[AS_HELP_STRING([--disable-library],[do not install libntfs-3g but link it into ntfs-3g])],
+ 	[
++		enable_library_set="yes"
+ 		if test "x${enableval}" = "xyes"; then
+ 			enable_library="yes";
+ 		elif test "x${enableval}" != "xno"; then
+@@ -819,7 +820,7 @@
+ test "${enable_xattr_mappings}" != "no" && AC_DEFINE([XATTR_MAPPINGS], [1], [system extended attributes mappings])
+ test "${disable_plugins}" != "no" && AC_DEFINE([DISABLE_PLUGINS], [1], [Define to 1 for disabling reparse plugins])
+ 
+-test "${enable_really_static}" = "yes" && enable_library="no"
++test "${enable_really_static}" = "yes" && test -z "${enable_library_set}" && enable_library="no"
+ test "${enable_library}" = "no" && enable_ldconfig="no"
+ 
+ if test "x${DISTCHECK_HACK}" != "x"; then
+--- a/libntfs-3g/Makefile.am
++++ b/libntfs-3g/Makefile.am
+@@ -59,15 +59,15 @@
+ # And create ldscript or symbolic link from /usr
+ install-exec-hook: install-rootlibLTLIBRARIES
+ if INSTALL_LIBRARY
+-	if [ ! "$(rootlibdir)" -ef "$(libdir)" ]; then \
++	if [ ! "$(rootlibdir)" -ef "$(libdir)" ] && [ -e "$(DESTDIR)/$(libdir)/libntfs-3g.so" ]; then \
+ 		$(MV) -f "$(DESTDIR)/$(libdir)"/libntfs-3g.so* "$(DESTDIR)/$(rootlibdir)";  \
+ 	fi
+ if GENERATE_LDSCRIPT
+-	if [ ! "$(rootlibdir)" -ef "$(libdir)" ]; then \
++	if [ ! "$(rootlibdir)" -ef "$(libdir)" ] && [ -e "$(DESTDIR)/$(libdir)/libntfs-3g.so" ]; then \
+ 		$(install_sh_PROGRAM) "libntfs-3g.script.so" "$(DESTDIR)/$(libdir)/libntfs-3g.so"; \
+ 	fi
+ else
+-	if [ ! "$(rootlibdir)" -ef "$(libdir)" ]; then \
++	if [ ! "$(rootlibdir)" -ef "$(libdir)" ] && [ -e "$(DESTDIR)/$(libdir)/libntfs-3g.so" ]; then \
+ 		$(LN_S) "$(rootlibdir)/libntfs-3g.so" "$(DESTDIR)/$(libdir)/libntfs-3g.so"; \
+ 	fi
+ endif
+--- /dev/null
++++ b/m4/libgcrypt.m4
+@@ -0,0 +1 @@
++AC_DEFUN([AM_PATH_LIBGCRYPT], [$3])
