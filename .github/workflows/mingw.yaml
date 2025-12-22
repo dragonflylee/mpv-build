@@ -52,7 +52,7 @@ jobs:
     - name: Build dependency packages
       if: steps.cache.outputs.cache-hit != 'true'
       run: |
-        for pkg in curl libwebp freetype harfbuzz fribidi libass dav1d ffnvcodec-headers ffmpeg spirv-headers spirv-tools glslang spirv-cross shaderc; do
+        for pkg in curl libwebp vulkan-headers freetype harfbuzz fribidi libass dav1d ffnvcodec-headers ffmpeg spirv-headers spirv-tools glslang spirv-cross shaderc libplacebo; do
           pushd $pkg
           makepkg-mingw -sciCf --noconfirm
           popd
