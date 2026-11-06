@@ -13,7 +13,7 @@ endif
 
 all: download build
 
-build: mpv curl libwebp 
+build: mpv libwebp 
 
 clean:
 	@rm -rf build
@@ -135,8 +135,8 @@ libplacebo:
 	meson compile -C build/libplacebo
 	meson install -C build/libplacebo
 
-mpv: uchardet ffmpeg libplacebo
-	meson setup build/mpv $(TMPDIR)/mpv-0.41.0 --default-library=shared \
+mpv: uchardet ffmpeg libplacebo curl
+	meson setup build/mpv $(TMPDIR)/mpv-0.42.0 --default-library=shared \
 		--cross-file "$(CURDIR)/$(OSX_ARCH).meson" --prefix=$(PREFIX) -Dtests=false \
 		-Dlibmpv=true -Dcplayer=false -Dswift-build=disabled -Dlua=disabled \
 		-Dmacos-cocoa-cb=disabled -Dmacos-media-player=disabled -Dmacos-touchbar=disabled \
