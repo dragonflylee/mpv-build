@@ -13,7 +13,7 @@ endif
 
 all: download build
 
-build: curl mpv libwebp 
+build: mpv libwebp 
 
 clean:
 	@rm -rf build
@@ -28,7 +28,7 @@ download:
 	curl --retry 5 -sSL https://github.com/fribidi/fribidi/releases/download/v1.0.18/fribidi-1.0.18.tar.xz | tar Jxf - -C $(TMPDIR)
 	curl --retry 5 -sSL https://github.com/libass/libass/releases/download/0.17.5/libass-0.17.5.tar.xz | tar Jxf - -C $(TMPDIR)
 	curl --retry 5 -sSL https://downloads.videolan.org/pub/videolan/dav1d/1.5.5/dav1d-1.5.5.tar.xz | tar Jxf - -C $(TMPDIR)
-	curl --retry 5 -sSL https://ffmpeg.org/releases/ffmpeg-8.1.4.tar.xz | tar Jxf - -C $(TMPDIR)
+	curl --retry 5 -sSL https://ffmpeg.org/releases/ffmpeg-9.1.tar.xz | tar Jxf - -C $(TMPDIR)
 	curl --retry 5 -sSL https://github.com/mpv-player/mpv/archive/v0.42.0.tar.gz | tar zxf - -C $(TMPDIR)
 	git clone https://github.com/haasn/libplacebo.git -b v7.387.0 --depth 1 --recurse-submodules $(TMPDIR)/libplacebo
 	patch -d $(TMPDIR)/mpv-0.42.0 -Nbp1 -i $(CURDIR)/mpv.patch
@@ -110,9 +110,9 @@ dav1d:
 	meson compile -C build/dav1d
 	meson install -C build/dav1d
 
-ffmpeg: mbedtls libass dav1d
+ffmpeg: curl mbedtls libass dav1d
 	mkdir -p build/ffmpeg && cd build/ffmpeg && \
-	$(TMPDIR)/ffmpeg-8.1.4/configure --enable-shared --disable-static --prefix=$(PREFIX) \
+	$(TMPDIR)/ffmpeg-9.1/configure --enable-shared --disable-static --prefix=$(PREFIX) \
 		--enable-pthreads --enable-runtime-cpudetect --pkg-config-flags=--static \
 		--cc=clang --enable-cross-compile --target-os=darwin --arch=$(OSX_ARCH) \
 		--extra-cflags="-arch $(OSX_ARCH) -mmacosx-version-min=$(OSX_TARGET)" \
@@ -120,11 +120,11 @@ ffmpeg: mbedtls libass dav1d
 		--extra-ldflags="-arch $(OSX_ARCH) -mmacosx-version-min=$(OSX_TARGET)" \
 		--disable-autodetect --disable-debug --disable-doc --enable-pic \
 		--disable-programs --disable-avdevice --disable-encoders --disable-muxers \
-		--disable-protocols --enable-protocol=file,http,tcp,udp,hls,https,tls,httpproxy \
+		--disable-protocols --enable-protocol=file,http,tcp,udp,hls,https,tls,httpproxy,libcurl \
 		--disable-decoders --enable-decoder=flac,aac,opus,mp3,h264,hevc,libdav1d,hdr,srt,eac3 \
 		--disable-demuxers --enable-demuxer=mov,flv,hls,mp3,ass,srt,flac,aac,eac3 \
 		--disable-filters --enable-filter=hflip,vflip,transpose \
-		--disable-libjack --disable-indev=jack --enable-network \
+		--disable-libjack --disable-indev=jack --enable-network --enable-libcurl \
 		--enable-zlib --enable-bzlib --enable-mbedtls --enable-version3 \
 		--enable-libdav1d --enable-videotoolbox --enable-audiotoolbox
 	$(MAKE) -C build/ffmpeg -j$(shell sysctl -n hw.ncpu)
