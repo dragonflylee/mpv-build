@@ -42,7 +42,7 @@ build() {
       -Dlcms=disabled \
       -Ddovi=enabled \
       -Dshaderc=enabled \
-      -Dvulkan=disabled \
+      -Dvulkan=enabled \
       "build-${MSYSTEM}" \
       "${srcdir}/${_realname}"
 
