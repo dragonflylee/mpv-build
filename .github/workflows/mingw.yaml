@@ -20,7 +20,6 @@ jobs:
     name: ${{ matrix.sys }}
     runs-on: ${{ contains(matrix.sys, 'arm64') && 'windows-11-arm' || 'windows-latest' }}
     env:
-      GITFLAGS: --mirror --no-single-branch --depth=1
       PKGDEST: ${{ github.workspace }}/_pkgs
     defaults:
       run:
@@ -53,8 +52,10 @@ jobs:
         key: pkgs-${{ matrix.sys }}-${{ hashFiles('*/PKGBUILD', '*/*.patch') }}
     - name: Build dependency packages
       if: steps.cache.outputs.cache-hit != 'true'
+      env:
+        GITFLAGS: --mirror --no-single-branch --depth=1
       run: |
-        for pkg in curl libwebp vulkan-headers freetype harfbuzz fribidi libass dav1d ffnvcodec-headers ffmpeg spirv-headers spirv-tools glslang spirv-cross shaderc libplacebo; do
+        for pkg in curl libwebp vulkan-headers vulkan-loader freetype harfbuzz fribidi libass dav1d ffnvcodec-headers ffmpeg spirv-headers spirv-tools glslang spirv-cross shaderc libplacebo; do
           pushd $pkg
           makepkg-mingw -sciCf --noconfirm
           popd
@@ -66,6 +67,8 @@ jobs:
         [ -e "${pkgs[0]}" ] || { echo "No cached packages found in $PKGDEST"; exit 1; }
         pacman -U --noconfirm "${pkgs[@]}"
     - name: Build mpv
+      env:
+        GITFLAGS: --mirror --depth=1
       run: |
         pushd mpv
         makepkg-mingw -sciCf --noconfirm
@@ -81,9 +84,6 @@ jobs:
       with:
         tag_name: mingw-package
         prerelease: true
-        files: |
-          ${{ env.PKGDEST }}/*-curl-*.pkg.tar.zst
-          ${{ env.PKGDEST }}/*-libwebp-*.pkg.tar.zst
-          ${{ env.PKGDEST }}/*-mpv-*.pkg.tar.zst
+        files: ${{ env.PKGDEST }}/*-mpv-*.pkg.tar.zst
         body: |
           ![download](https://img.shields.io/github/downloads/${{ github.repository }}/mingw-package/total?label=Downloads)
