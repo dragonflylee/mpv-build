@@ -2,7 +2,7 @@ name: portlibs
 
 on:
   push:
-    branches: [ switch ]
+    branches: [ envideo ]
 
 permissions:
   contents: write
@@ -28,12 +28,19 @@ jobs:
         adduser --gecos '' --home ${GITHUB_WORKSPACE} --disabled-password builder
         echo 'builder ALL=(ALL) NOPASSWD:ALL' > /etc/sudoers.d/builder
 
+        # deko3d 需要 dekotools 用本机编译器构建
+        git clone --depth 1 https://github.com/devkitPro/dekotools.git /tmp/dekotools
+        meson setup /tmp/dekotools/build /tmp/dekotools \
+            --prefix="${DEVKITPRO}/tools"
+        meson compile -C /tmp/dekotools/build
+        meson install -C /tmp/dekotools/build
+
         chown -R builder:builder ${GITHUB_WORKSPACE}
-        for pkg in curl ffmpeg libuam; do
+        for pkg in curl deko3d libuam envideo ffmpeg; do
           echo building $pkg
           su - builder -c "cd $pkg && dkp-makepkg -sciCf --noconfirm"
         done
-        for pkg in mpv nspmini hacbrewpack; do
+        for pkg in mpv; do
           echo building $pkg
           su - builder -c "cd $pkg && dkp-makepkg -scCf --noconfirm"
         done
