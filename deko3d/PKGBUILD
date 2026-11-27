@@ -1,0 +1,30 @@
+# Maintainer: fincs <fincs@devkitpro.org>
+
+pkgname=('deko3d')
+pkgver=master
+pkgrel=1
+pkgdesc="Homebrew low level graphics API for Nintendo Switch (Nvidia Tegra X1)"
+arch=('any')
+license=('custom')
+url="http://github.com/devkitPro/${pkgname}"
+options=(!strip libtool staticlibs)
+source=(
+  "${pkgname}-${pkgver}.tar.gz::${url}/archive/${pkgver}.tar.gz"
+  "dekotools.tar.gz::https://github.com/devkitPro/dekotools/archive/master.tar.gz"
+)
+sha256sums=('SKIP' 'SKIP')
+makedepends=('devkitA64')
+depends=('libnx')
+groups=('switch-dev')
+
+build() {
+  meson setup "$srcdir/dekotools-build" "$srcdir/dekotools-master"
+  meson compile -C "$srcdir/dekotools-build"
+
+  local PATH="$srcdir/dekotools-build:$PATH"
+  make -C $srcdir/$pkgname-$pkgver -j$(nproc)
+}
+
+package() {
+  make -C $srcdir/$pkgname-$pkgver DESTDIR=$pkgdir install
+}

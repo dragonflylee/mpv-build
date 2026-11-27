@@ -1,7 +1,7 @@
 name: portlibs
 
 on:
-  push:
+  workflow_dispatch:
 
 permissions:
   contents: write
@@ -20,8 +20,8 @@ jobs:
     - name: Install dependency
       run: |
         apt-get update
-        apt-get install -y --no-install-recommends fakeroot zstd \
-          python3-mako meson bison flex autoconf automake libtool
+        apt-get install -y --no-install-recommends fakeroot build-essential \
+          zstd python3-mako meson bison flex autoconf automake libtool
     - name: Create builder user
       run: |
         adduser --gecos '' --home ${GITHUB_WORKSPACE} --disabled-password builder
@@ -29,11 +29,11 @@ jobs:
         chown -R builder:builder ${GITHUB_WORKSPACE}
     - name: Build portlibs
       run: |
-        for pkg in curl ffmpeg libuam; do
+        for pkg in curl deko3d libuam envideo ffmpeg; do
           echo building $pkg
           su - builder -c "cd $pkg && dkp-makepkg -sciCf --noconfirm"
         done
-        for pkg in mpv nspmini libusbhsfs hacbrewpack; do
+        for pkg in mpv; do
           echo building $pkg
           su - builder -c "cd $pkg && dkp-makepkg -scCf --noconfirm"
         done
