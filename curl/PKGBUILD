@@ -3,8 +3,8 @@
 _realname=curl
 pkgbase=mingw-w64-${_realname}
 pkgname=${MINGW_PACKAGE_PREFIX}-${_realname}
-pkgver=8.23.0
-pkgrel=3
+pkgver=8.24.0
+pkgrel=1
 pkgdesc="library for transferring data with URLs (mingw-w64)"
 arch=('any')
 mingw_arch=('mingw32' 'mingw64' 'clangarm64')
@@ -19,7 +19,7 @@ depends=(
   "${MINGW_PACKAGE_PREFIX}-zlib"
 )
 source=("https://curl.se/download/${_realname}-${pkgver}.tar.xz" "static-libs.patch")
-sha256sums=('8dadd7d2536a314f982ad05a651b713f426bf7d02cc2c76cffb9796f2218e6c5' 'SKIP')
+sha256sums=('fc2186817a3966cc99567da5d7284bcd5ed0538d654a634f666ebeeeebe4b174' 'SKIP')
 
 prepare() {
   cd "${srcdir}/${_realname}-${pkgver}"
