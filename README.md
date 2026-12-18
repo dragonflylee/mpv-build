@@ -18,6 +18,7 @@
 | `curl/` | `switch-curl` | HTTP(S) 客户端 |
 | `ffmpeg/` | `switch-ffmpeg` | 集成 nvtegra 的 FFmpeg |
 | `libuam/` | `libuam` | deko3d 着色器编译器 |
+| `uam2/` | `libuam2` / `uam2` | Switch 2 deko3d 着色器编译器（运行时库及命令行工具） |
 | `mpv/` | `switch-libmpv` / `switch-libmpv-deko3d` | mpv 库及 deko3d 变体 |
 | `nspmini/` | `switch-nspmini` | NSP 安装库 |
 | `hacbrewpack/` | `hacBrewPack` | NCA/NSP 打包工具 |

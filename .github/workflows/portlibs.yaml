@@ -2,6 +2,14 @@ name: portlibs
 
 on:
   push:
+    paths:
+      - 'curl/**'
+      - 'ffmpeg/**'
+      - 'libuam/**'
+      - 'libplacebo/**'
+      - 'mpv/**'
+      - 'mpv42/**'
+  workflow_dispatch:
 
 permissions:
   contents: write
