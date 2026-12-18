@@ -4,6 +4,7 @@ on:
   push:
     paths:
       - 'uam2/**'
+      - 'drako3d/**'
   workflow_dispatch:
 
 permissions:
@@ -40,6 +41,7 @@ jobs:
           '
       - name: Build portlibs
         run: |
+          su - builder -c "cd drako3d && dkp-makepkg -sciCf --noconfirm"
           su - builder -c "cd uam2 && dkp-makepkg -sciCf --noconfirm"
       - name: Upload portlibs
         uses: softprops/action-gh-release@v3
